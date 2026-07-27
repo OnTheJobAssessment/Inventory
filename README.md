@@ -19,15 +19,17 @@ bawah — bagian ini cuma ringkasan/checklist):
    ada library atau perubahan database baru kali ini
 2. **Push & redeploy ke Vercel** seperti biasa (`git push`)
 
-Fitur baru kali ini:
+Perbaikan bug kali ini:
 
-| Fitur | Halaman | Keterangan |
+| Bug | Halaman | Penjelasan |
 |---|---|---|
-| Tampilkan Kartu Stok (tanpa download) | Scan Stok Keluar | Setelah scan/pilih item, sekarang ada 2 tombol: **👁 Tampilkan** (buka PDF di tab baru untuk dilihat saja) dan **📄 Download** (langsung unduh file) |
+| Item POSM tidak "menutup" setelah dipilih | Input Mutasi, Transfer Antar Gudang | Dropdown pencarian item sekarang berperilaku seperti dropdown biasa: tertutup dan menampilkan item terpilih, baru terbuka lagi kalau diklik |
+| Sesi login nyangkut walau browser sudah ditutup lama | Seluruh aplikasi | Sesi sekarang disimpan di `sessionStorage`, bukan `localStorage` — otomatis hilang begitu browser ditutup total, wajib login ulang di kunjungan berikutnya |
 
 <details>
 <summary>Riwayat update sebelumnya (klik untuk lihat)</summary>
 
+- Opsi "Tampilkan" (tanpa download) untuk Kartu Stok di halaman Scan
 - Hapus pengguna dari web (Edge Function `delete-user`), search + list ke bawah di Cetak Barcode, item POSM bisa dicari di Input Mutasi/Transfer, kartu ringkasan Dashboard bisa diklik
 - Konfirmasi sebelum logout + auto-logout setelah 30 menit idle
 - Cetak Kartu Stok PDF per item (format kartu stok fisik)
@@ -568,6 +570,13 @@ tersebut, perhatikan kalau ada pesan error merah.
 bukan admin. Cek Bagian 3, lalu cek tab **Logs** di Edge Functions dashboard
 Supabase untuk detail error-nya. Sebagai alternatif sementara untuk tambah
 user, pakai cara lama (Bagian 10) lewat Supabase Dashboard.
+
+**Kok jadi harus login lagi tiap buka tab baru / browser lain?**
+→ Ini disengaja (lihat catatan sesi login di atas). Karena sesi disimpan di
+`sessionStorage`, tiap tab/browser punya sesinya sendiri-sendiri — cuma
+bertahan selama tab/browser itu belum ditutup. Ini bukan bug, tujuannya
+supaya device yang dipakai bersama (mis. HP gudang) tidak "tetap login"
+kalau browsernya sudah ditutup total.
 
 **Kamera tidak bisa diakses saat scan**
 → Ini yang paling sering jadi penyebab, cek berurutan:

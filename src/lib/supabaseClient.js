@@ -10,4 +10,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    // Sengaja pakai sessionStorage, bukan default localStorage - supaya
+    // sesi login otomatis hilang begitu browser DITUTUP TOTAL (bukan cuma
+    // pindah tab/refresh). Kalau masih pakai localStorage, orang yang lupa
+    // logout bisa tetap "login" berhari-hari kemudian di device yang sama.
+    storage: window.sessionStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+})
