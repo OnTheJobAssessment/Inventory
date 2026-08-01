@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { fetchAndPrintKartuStok } from '../lib/kartuStok'
+import { generateRekapStokPdf } from '../lib/rekapStok'
 
 export default function Stock() {
   const { profile, isAdmin } = useAuth()
@@ -11,6 +12,7 @@ export default function Stock() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [printingId, setPrintingId] = useState(null)
+  const [generatingRekap, setGeneratingRekap] = useState(false)
 
   useEffect(() => {
     loadWarehouses()
@@ -66,11 +68,49 @@ export default function Stock() {
     setPrintingId(null)
   }
 
+  // Rekap semua item yang sedang tampil di tabel (mengikuti filter gudang & pencarian aktif)
+  function handleDownloadRekap() {
+    if (filtered.length === 0) return
+    setGeneratingRekap(true)
+
+    const showGudangColumn = isAdmin && selectedWarehouse === 'semua'
+    const warehouseLabel = isAdmin
+      ? selectedWarehouse === 'semua'
+        ? 'Semua Gudang'
+        : warehouses.find((w) => String(w.id) === String(selectedWarehouse))?.nama_gudang ?? '-'
+      : profile?.warehouses?.nama_gudang ?? '-'
+
+    const rows = filtered.map((s) => ({
+      kode_posm: s.posm_items?.kode_posm ?? '-',
+      nama: s.posm_items?.nama ?? '-',
+      kategori: s.posm_items?.categories?.nama,
+      satuan: s.posm_items?.satuan ?? '-',
+      jumlah: s.jumlah,
+      gudang: s.warehouses?.nama_gudang,
+    }))
+
+    try {
+      generateRekapStokPdf({ warehouseLabel, rows, showGudangColumn })
+    } catch (e) {
+      alert('Gagal membuat Rekap Stok: ' + e.message)
+    }
+    setGeneratingRekap(false)
+  }
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="font-display font-bold text-2xl">Stok Gudang</h1>
-        <p className="text-black/45 text-sm mt-1">Jumlah stok POSM saat ini per gudang.</p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display font-bold text-2xl">Stok Gudang</h1>
+          <p className="text-black/45 text-sm mt-1">Jumlah stok POSM saat ini per gudang.</p>
+        </div>
+        <button
+          className="btn-secondary shrink-0"
+          disabled={generatingRekap || filtered.length === 0}
+          onClick={handleDownloadRekap}
+        >
+          {generatingRekap ? 'Menyiapkan...' : '⬇ Download Rekap Stok (PDF)'}
+        </button>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">

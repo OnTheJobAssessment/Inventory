@@ -19,16 +19,18 @@ bawah — bagian ini cuma ringkasan/checklist):
    ada library atau perubahan database baru kali ini
 2. **Push & redeploy ke Vercel** seperti biasa (`git push`)
 
-Perbaikan bug kali ini:
+Perbaikan & fitur baru kali ini:
 
-| Bug | Halaman | Penjelasan |
+| Perubahan | Halaman | Penjelasan |
 |---|---|---|
-| Item POSM tidak "menutup" setelah dipilih | Input Mutasi, Transfer Antar Gudang | Dropdown pencarian item sekarang berperilaku seperti dropdown biasa: tertutup dan menampilkan item terpilih, baru terbuka lagi kalau diklik |
-| Sesi login nyangkut walau browser sudah ditutup lama | Seluruh aplikasi | Sesi sekarang disimpan di `sessionStorage`, bukan `localStorage` — otomatis hilang begitu browser ditutup total, wajib login ulang di kunjungan berikutnya |
+| Sidebar/tombol Keluar tidak ikut ke-scroll | Seluruh aplikasi | Dulu kalau daftar di halaman (mis. Riwayat Transaksi) panjang, seluruh halaman termasuk sidebar ikut ke-scroll ke bawah. Sekarang sidebar tetap diam di tempat, cuma area kontennya yang scroll |
+| Download Rekap Stok (PDF) | Stok Gudang | Tombol baru: unduh 1 file PDF berisi daftar stok terakhir semua item yang sedang tampil (ikut filter gudang & pencarian aktif), format kop surat sama seperti Kartu Stok |
 
 <details>
 <summary>Riwayat update sebelumnya (klik untuk lihat)</summary>
 
+- Perbaikan dropdown item POSM (Input Mutasi/Transfer) supaya menutup setelah dipilih
+- Sesi login pakai sessionStorage, otomatis logout kalau browser ditutup total
 - Opsi "Tampilkan" (tanpa download) untuk Kartu Stok di halaman Scan
 - Hapus pengguna dari web (Edge Function `delete-user`), search + list ke bawah di Cetak Barcode, item POSM bisa dicari di Input Mutasi/Transfer, kartu ringkasan Dashboard bisa diklik
 - Konfirmasi sebelum logout + auto-logout setelah 30 menit idle
@@ -59,7 +61,7 @@ Perbaikan bug kali ini:
 9. [Cara Pakai Aplikasi](#9-cara-pakai-aplikasi)
 10. [Menambah User Baru](#10-menambah-user-baru)
 11. [Cetak & Scan Barcode](#11-cetak--scan-barcode)
-12. [Cetak Kartu Stok (PDF)](#12-cetak-kartu-stok-pdf)
+12. [Cetak Kartu Stok & Rekap Stok (PDF)](#12-cetak-kartu-stok--rekap-stok-pdf)
 13. [Troubleshooting](#13-troubleshooting)
 
 ---
@@ -93,7 +95,8 @@ posm-inventory/
     ├── index.css                 ← styling global (Tailwind) + CSS print
     ├── lib/
     │   ├── supabaseClient.js        ← koneksi ke Supabase
-    │   └── kartuStok.js              ← generator PDF Kartu Stok
+    │   ├── kartuStok.js              ← generator PDF Kartu Stok
+    │   └── rekapStok.js              ← 🆕 generator PDF Rekap Stok (semua item)
     ├── context/
     │   └── AuthContext.jsx          ← state login, role user, auto-logout idle
     ├── components/
@@ -515,7 +518,9 @@ konfirmasi jumlah. Cocok dipakai langsung dari HP di lapangan.
 
 ---
 
-## 12. Cetak Kartu Stok (PDF)
+## 12. Cetak Kartu Stok & Rekap Stok (PDF)
+
+**Kartu Stok (riwayat 1 item):**
 
 1. Buka menu **Stok Gudang**
 2. Cari baris item + gudang yang mau dicetak kartunya
@@ -534,9 +539,23 @@ dari yang paling lama.
 > Kartu Stok** (langsung unduh filenya). Isinya sama persis dengan yang dari
 > halaman Stok Gudang.
 
+**Rekap Stok (ringkasan semua item sekaligus):**
+
+1. Buka menu **Stok Gudang**
+2. (Opsional) atur dulu filter **gudang** dan/atau kolom **cari** sesuai yang
+   mau direkap — misalnya pilih gudang tertentu, atau biarkan "Semua Gudang"
+3. Klik **⬇ Download Rekap Stok (PDF)** di pojok kanan atas
+4. Satu file PDF terunduh, isinya tabel semua item yang sedang tampil di
+   layar (No, Kode, Nama Item, Kategori, Stok, Satuan) — kalau lagi menampilkan
+   "Semua Gudang", ada tambahan kolom Gudang supaya jelas asalnya
+
+Rekap ini mengikuti persis apa yang sedang tampil di tabel (termasuk hasil
+pencarian), jadi kalau mau rekap sebagian item saja, tinggal ketik di kolom
+cari dulu sebelum klik download.
+
 > Nama perusahaan di kop PDF ("PT. FASTRATA BUANA") saat ini di-hardcode di
-> `src/lib/kartuStok.js` (variabel `COMPANY_NAME`). Kalau nama perusahaan
-> beda, tinggal ubah baris itu.
+> `src/lib/kartuStok.js` dan `src/lib/rekapStok.js` (variabel `COMPANY_NAME`
+> di masing-masing file). Kalau nama perusahaan beda, ubah di kedua file itu.
 
 ---
 

@@ -90,9 +90,9 @@ export default function Layout({ children }) {
   )
 
   return (
-    <div className="min-h-screen flex bg-[#F4F6F5]">
+    <div className="h-screen flex bg-[#F4F6F5] overflow-hidden">
       {/* Sidebar - desktop (selalu tampil) */}
-      <aside className="no-print hidden md:flex w-64 shrink-0 bg-[#12312D] text-white flex-col">
+      <aside className="no-print hidden md:flex w-64 shrink-0 h-full bg-[#12312D] text-white flex-col">
         {sidebarContent}
       </aside>
 
@@ -107,9 +107,9 @@ export default function Layout({ children }) {
       )}
 
       {/* Main content */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         {/* Top bar - hanya tampil di mobile/tablet */}
-        <div className="no-print md:hidden sticky top-0 z-30 bg-[#12312D] text-white px-4 py-3 flex items-center justify-between">
+        <div className="no-print shrink-0 md:hidden sticky top-0 z-30 bg-[#12312D] text-white px-4 py-3 flex items-center justify-between">
           <button
             onClick={() => setMobileOpen(true)}
             className="text-white/80 hover:text-white text-2xl leading-none px-1"
@@ -123,7 +123,7 @@ export default function Layout({ children }) {
           </div>
         </div>
 
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 overflow-y-auto">
           <div className="max-w-6xl mx-auto px-4 py-6 sm:px-6 md:px-8 md:py-8">{children}</div>
         </main>
       </div>
