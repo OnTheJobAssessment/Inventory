@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 
@@ -118,7 +119,7 @@ export default function MasterPosm() {
               </div>
               <div>
                 <label className="label">Kategori</label>
-                <select
+                <Select
                   className="input"
                   value={form.kategori_id}
                   onChange={(e) => setForm((f) => ({ ...f, kategori_id: e.target.value }))}
@@ -127,7 +128,7 @@ export default function MasterPosm() {
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.nama}</option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="label">Satuan</label>

@@ -1,0 +1,65 @@
+.lg-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#2f624a;position:relative;overflow:hidden;color:#fff}
+.lg-card{position:relative;width:min(1000px,100%);aspect-ratio:1000/620;container-type:inline-size;border-radius:32px;overflow:hidden;background:#285640;box-shadow:0 30px 60px rgba(0,0,0,.25);animation:lg-card .25s ease-out both}
+.lg-liquid,.lg-veil{position:absolute;inset:0;width:100%;height:100%}
+.lg-liquid{fill:#f1f8f4}
+.lg-veil{background:#f1f8f4;opacity:0;pointer-events:none}
+.lg-enter .lg-veil{animation:lg-veil .85s ease-in-out both}
+.lg-enter .lg-liquid{animation:lg-wave .9s .2s cubic-bezier(.22,1,.36,1) both}
+.lg-art,.lg-side{position:absolute;top:0;width:50%;height:100%}
+.lg-art{left:0;color:#12312d}
+.lg-side{left:64%;width:33%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.lg-flipped .lg-art{left:50%}
+.lg-flipped .lg-side{left:3%}
+.lg-enter .lg-item{animation:lg-in .35s var(--d) both}
+.lg-out .lg-item{animation:lg-out .2s var(--d) both}
+.lg-in .lg-item{animation:lg-in .35s var(--d) both}
+.lg-brand{position:absolute;left:8%;top:6%;display:flex;flex-direction:column}
+.lg-flipped .lg-brand{left:auto;right:8%;text-align:right}
+.lg-brand strong{font-size:clamp(16px,2.4cqw,24px)}
+.lg-brand span{font-size:clamp(10px,1.3cqw,13px)}
+.lg-copy{position:absolute;left:8%;bottom:5%;font-size:11px}
+.lg-flipped .lg-copy{left:auto;right:8%}
+.lg-scene{position:absolute;left:50%;top:50%;height:66%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.lg-scene>div{position:absolute}
+.lg-globe{inset:0;border-radius:50%;background:#dcebe3}
+.lg-main{left:27%;top:26%;width:46%;height:46%}
+.lg-pair{left:-6%;top:70%;width:46%;height:28%}
+.lg-gift{left:70%;top:6%;width:19%;height:19%}
+.lg-ball{display:block;position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e4ffe9 0,#7fdc97 18%,#2f9e5b 52%,#0f5130 100%);box-shadow:0 14px 22px rgba(6,40,24,.3),inset -6px -8px 16px rgba(3,35,20,.35);animation:lg-float 5s ease-in-out infinite}
+.lg-main .lg-ball,.lg-gift .lg-ball{inset:0}
+.lg-pair .lg-ball:first-child{left:0;top:0;width:52%;aspect-ratio:1;animation-delay:-1s}
+.lg-pair .lg-ball:last-child{right:0;bottom:0;width:30%;aspect-ratio:1;animation-delay:-3s}
+.lg-gift .lg-ball{animation-delay:-2s}
+.lg-bg1{left:4%;top:8%;width:54px;height:54px}.lg-bg2{right:6%;top:12%;width:30px;height:30px}.lg-bg3{left:5%;bottom:8%;width:100px;height:100px}.lg-bg4{right:4%;bottom:6%;width:120px;height:120px}
+.lg-side form,.lg-help{width:min(280px,94%);display:flex;flex-direction:column;gap:12px}
+.lg-side h1{font-size:34px;font-weight:700;margin:0 0 4px}
+.lg-side label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.lg-side input{height:44px;border:0;border-radius:22px;padding:0 18px;background:#173f30;color:#fff;font-size:14px}
+.lg-side input:focus-visible,.lg-side button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lg-btn{height:46px;border-radius:23px;background:#7fdc97;color:#0c3322;font-weight:600}
+.lg-btn:disabled{opacity:.6}
+.lg-link{color:#d5f5e0;text-decoration:underline;font-size:14px}
+.lg-help p{line-height:1.6}
+.lg-note{font-size:12px;border-radius:12px;padding:8px 12px;background:#fff7e0;color:#7a4b00}
+.lg-error{background:#fdeaea;color:#a31616}
+.lg-foot{position:absolute;bottom:5%;font-size:11px}
+@media (max-width:860px){
+  .lg-card{aspect-ratio:auto;height:calc(100dvh - 32px);min-height:760px;max-height:860px}
+  .lg-art,.lg-side{left:0;width:100%}
+  .lg-art{top:0;height:40%}
+  .lg-side{top:46%;height:54%}
+  .lg-flipped .lg-art{left:0;top:60%}
+  .lg-flipped .lg-side{left:0;top:0;height:53%}
+  .lg-scene{height:62%;top:58%}
+  .lg-copy{display:none}
+}
+@keyframes lg-card{from{opacity:0;transform:scale(.94)}}
+@keyframes lg-veil{0%,30%{opacity:.75}100%{opacity:0}}
+@keyframes lg-wave{from{opacity:0;transform:translateX(12%) scaleX(1.25)}}
+@keyframes lg-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes lg-out{to{opacity:0}}
+@keyframes lg-float{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.lg-page *{animation:none!important}}
+.lg-page button,.lg-page input{-webkit-tap-highlight-color:transparent}
+.lg-item{will-change:opacity,transform}
+.lg-ball{will-change:transform}

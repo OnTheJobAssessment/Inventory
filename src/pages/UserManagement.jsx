@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -164,7 +165,7 @@ export default function UserManagement() {
             </div>
             <div>
               <label className="label">Role</label>
-              <select
+              <Select
                 className="input"
                 value={newUser.role}
                 onChange={(e) => setNewUser((f) => ({ ...f, role: e.target.value }))}
@@ -172,12 +173,12 @@ export default function UserManagement() {
                 <option value="staff_gudang">Staff Gudang</option>
                 <option value="frontliner">Frontliner</option>
                 <option value="admin">Admin</option>
-              </select>
+              </Select>
             </div>
             {newUser.role !== 'admin' && (
               <div className="sm:col-span-2">
                 <label className="label">Gudang</label>
-                <select
+                <Select
                   className="input"
                   value={newUser.warehouse_id}
                   onChange={(e) => setNewUser((f) => ({ ...f, warehouse_id: e.target.value }))}
@@ -186,7 +187,7 @@ export default function UserManagement() {
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>{w.nama_gudang}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
           </div>
@@ -239,7 +240,7 @@ export default function UserManagement() {
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <select
+                    <Select
                       className="input py-1.5"
                       value={p.role}
                       onChange={(e) => updateLocal(p.id, 'role', e.target.value)}
@@ -247,10 +248,10 @@ export default function UserManagement() {
                       <option value="staff_gudang">Staff Gudang</option>
                       <option value="frontliner">Frontliner</option>
                       <option value="admin">Admin</option>
-                    </select>
+                    </Select>
                   </td>
                   <td className="px-4 py-3">
-                    <select
+                    <Select
                       className="input py-1.5"
                       value={p.warehouse_id ?? ''}
                       disabled={p.role === 'admin'}
@@ -262,7 +263,7 @@ export default function UserManagement() {
                       {warehouses.map((w) => (
                         <option key={w.id} value={w.id}>{w.nama_gudang}</option>
                       ))}
-                    </select>
+                    </Select>
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
                     <button

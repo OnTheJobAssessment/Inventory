@@ -1,3 +1,4 @@
+import { bukaHalamanLogin } from '../lib/animasiLogin'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
@@ -62,7 +63,8 @@ export function AuthProvider({ children }) {
     }
 
     function handleIdleTimeout() {
-      supabase.auth.signOut().then(() => {
+      bukaHalamanLogin(async () => {
+        await supabase.auth.signOut()
         navigate('/login', { state: { reason: 'idle' } })
       })
     }

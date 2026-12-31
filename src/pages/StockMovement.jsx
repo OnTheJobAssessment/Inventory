@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -52,57 +53,13 @@ export default function StockMovement() {
     setSubmitting(true)
     const jumlahInput = parseInt(form.jumlah, 10)
 
-    // 1. Ambil baris stok yang ada saat ini (kalau ada)
-    const { data: existingStock } = await supabase
-      .from('stock')
-      .select('id, jumlah')
-      .eq('posm_item_id', form.posm_item_id)
-      .eq('warehouse_id', form.warehouse_id)
-      .maybeSingle()
-
-    const stokSaatIni = existingStock?.jumlah ?? 0
-    let stokBaru
-
-    if (form.tipe === 'masuk') stokBaru = stokSaatIni + jumlahInput
-    else if (form.tipe === 'keluar') stokBaru = stokSaatIni - jumlahInput
-    else stokBaru = jumlahInput // adjustment: set langsung ke jumlah yang diinput
-
-    if (stokBaru < 0) {
-      setMessage({ type: 'error', text: `Stok tidak cukup. Stok saat ini: ${stokSaatIni}.` })
-      setSubmitting(false)
-      return
-    }
-
-    // 2. Catat riwayat transaksi
-    const { error: movError } = await supabase.from('stock_movements').insert({
-      posm_item_id: form.posm_item_id,
-      warehouse_id: form.warehouse_id,
-      tipe: form.tipe,
-      jumlah: jumlahInput,
-      nomor_bukti: form.nomor_bukti || null,
-      keterangan: form.keterangan || null,
-      created_by: user.id,
+    const { data: stokBaru, error } = await supabase.rpc('catat_mutasi', {
+      p_item: Number(form.posm_item_id), p_gudang: Number(form.warehouse_id), p_tipe: form.tipe,
+      p_jumlah: jumlahInput, p_bukti: form.nomor_bukti || null, p_ket: form.keterangan || null,
     })
-
-    if (movError) {
-      setMessage({ type: 'error', text: 'Gagal menyimpan transaksi: ' + movError.message })
-      setSubmitting(false)
-      return
-    }
-
-    // 3. Update / buat baris stok
-    const { error: stockError } = existingStock
-      ? await supabase.from('stock').update({ jumlah: stokBaru }).eq('id', existingStock.id)
-      : await supabase.from('stock').insert({
-          posm_item_id: form.posm_item_id,
-          warehouse_id: form.warehouse_id,
-          jumlah: stokBaru,
-        })
-
     setSubmitting(false)
-
-    if (stockError) {
-      setMessage({ type: 'error', text: 'Transaksi tercatat, tapi gagal update stok: ' + stockError.message })
+    if (error) {
+      setMessage({ type: 'error', text: error.message })
       return
     }
 
@@ -153,7 +110,7 @@ export default function StockMovement() {
         {isAdmin ? (
           <div>
             <label className="label">Gudang</label>
-            <select
+            <Select
               className="input"
               value={form.warehouse_id}
               onChange={(e) => setForm((f) => ({ ...f, warehouse_id: e.target.value }))}
@@ -162,7 +119,7 @@ export default function StockMovement() {
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>{w.nama_gudang}</option>
               ))}
-            </select>
+            </Select>
           </div>
         ) : (
           <div>

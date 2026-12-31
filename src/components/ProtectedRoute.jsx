@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-export default function ProtectedRoute({ children, adminOnly = false }) {
+export default function ProtectedRoute({ children, adminOnly = false, roles }) {
   const { user, profile, loading, isAdmin } = useAuth()
   const location = useLocation()
 
@@ -42,6 +42,10 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
         </div>
       </div>
     )
+  }
+
+  if (roles && !roles.includes(profile.role)) {
+    return <Navigate to="/" replace />
   }
 
   return children

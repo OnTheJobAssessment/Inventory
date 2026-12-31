@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Rekap from './pages/Rekap'
 import Stock from './pages/Stock'
 import StockMovement from './pages/StockMovement'
 import Transfer from './pages/Transfer'
@@ -29,10 +30,13 @@ export default function App() {
           <ProtectedRoute>{withLayout(<Dashboard />)}</ProtectedRoute>
         } />
         <Route path="/stok" element={
-          <ProtectedRoute>{withLayout(<Stock />)}</ProtectedRoute>
+          <ProtectedRoute roles={['admin', 'staff_gudang']}>{withLayout(<Stock />)}</ProtectedRoute>
         } />
         <Route path="/mutasi" element={
-          <ProtectedRoute>{withLayout(<StockMovement />)}</ProtectedRoute>
+          <ProtectedRoute roles={['admin', 'staff_gudang']}>{withLayout(<StockMovement />)}</ProtectedRoute>
+        } />
+        <Route path="/rekap" element={
+          <ProtectedRoute roles={['admin', 'staff_gudang']}>{withLayout(<Rekap />)}</ProtectedRoute>
         } />
         <Route path="/riwayat" element={
           <ProtectedRoute>{withLayout(<History />)}</ProtectedRoute>

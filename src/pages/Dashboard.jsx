@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import useLiquidNavigate from '../lib/useLiquidNavigate'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 
 export default function Dashboard() {
   const { profile, isAdmin } = useAuth()
-  const navigate = useNavigate()
+  const go = useLiquidNavigate()
   const [summary, setSummary] = useState({ totalItem: 0, totalGudang: 0, totalStok: 0 })
   const [lowStock, setLowStock] = useState([])
   const [recentMovements, setRecentMovements] = useState([])
@@ -71,17 +71,20 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="mb-8">
+      <div className="hero">
+        <span className="ball hidden sm:block w-24 h-24 right-20 top-3" aria-hidden="true" />
+        <span className="ball hidden sm:block w-12 h-12 right-6 top-14" aria-hidden="true" />
+        <span className="ball hidden sm:block w-7 h-7 right-48 bottom-3" aria-hidden="true" />
         <h1 className="font-display font-bold text-2xl">
           Halo, {profile?.nama?.split(' ')[0] ?? ''}
         </h1>
-        <p className="text-black/45 text-sm mt-1">
+        <p className="text-white/80 text-sm mt-1">
           {isAdmin ? 'Ringkasan seluruh gudang' : `Ringkasan gudang: ${profile?.warehouses?.nama_gudang ?? '-'}`}
         </p>
       </div>
 
       {/* Ringkasan angka */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div
           className={`card p-5 ${
             profile?.role === 'admin' || profile?.role === 'staff_gudang'
@@ -89,7 +92,7 @@ export default function Dashboard() {
               : ''
           }`}
           onClick={() => {
-            if (profile?.role === 'admin' || profile?.role === 'staff_gudang') navigate('/stok')
+            if (profile?.role === 'admin' || profile?.role === 'staff_gudang') go('/stok')
           }}
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-black/40 mb-1">
@@ -99,7 +102,7 @@ export default function Dashboard() {
         </div>
         <div
           className={`card p-5 ${isAdmin ? 'cursor-pointer hover:border-brand-300 hover:shadow-md transition' : ''}`}
-          onClick={() => { if (isAdmin) navigate('/master-posm') }}
+          onClick={() => { if (isAdmin) go('/master-posm') }}
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-black/40 mb-1">
             Jenis Item
@@ -108,7 +111,7 @@ export default function Dashboard() {
         </div>
         <div
           className={`card p-5 ${isAdmin ? 'cursor-pointer hover:border-brand-300 hover:shadow-md transition' : ''}`}
-          onClick={() => { if (isAdmin) navigate('/master-gudang') }}
+          onClick={() => { if (isAdmin) go('/master-gudang') }}
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-black/40 mb-1">
             {isAdmin ? 'Jumlah Gudang' : 'Item Stok Rendah'}

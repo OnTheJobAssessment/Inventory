@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -67,50 +68,15 @@ export default function Transfer() {
 
     setSubmitting(true)
 
-    // 1. Catat 1 baris movement bertipe 'transfer'
-    const { error: movError } = await supabase.from('stock_movements').insert({
-      posm_item_id,
-      warehouse_id,
-      warehouse_tujuan_id,
-      tipe: 'transfer',
-      jumlah: jumlahInput,
-      nomor_bukti: form.nomor_bukti || null,
-      keterangan: form.keterangan || null,
-      created_by: user.id,
+    const { error } = await supabase.rpc('catat_mutasi', {
+      p_item: Number(posm_item_id), p_gudang: Number(warehouse_id), p_tipe: 'transfer',
+      p_jumlah: jumlahInput, p_tujuan: Number(warehouse_tujuan_id),
+      p_bukti: form.nomor_bukti || null, p_ket: form.keterangan || null,
     })
-
-    if (movError) {
-      setMessage({ type: 'error', text: 'Gagal mencatat transfer: ' + movError.message })
+    if (error) {
+      setMessage({ type: 'error', text: error.message })
       setSubmitting(false)
       return
-    }
-
-    // 2. Kurangi stok gudang asal
-    const { data: asalRow } = await supabase
-      .from('stock')
-      .select('id, jumlah')
-      .eq('posm_item_id', posm_item_id)
-      .eq('warehouse_id', warehouse_id)
-      .single()
-
-    await supabase.from('stock').update({ jumlah: asalRow.jumlah - jumlahInput }).eq('id', asalRow.id)
-
-    // 3. Tambah stok gudang tujuan (buat baris baru kalau belum ada)
-    const { data: tujuanRow } = await supabase
-      .from('stock')
-      .select('id, jumlah')
-      .eq('posm_item_id', posm_item_id)
-      .eq('warehouse_id', warehouse_tujuan_id)
-      .maybeSingle()
-
-    if (tujuanRow) {
-      await supabase.from('stock').update({ jumlah: tujuanRow.jumlah + jumlahInput }).eq('id', tujuanRow.id)
-    } else {
-      await supabase.from('stock').insert({
-        posm_item_id,
-        warehouse_id: warehouse_tujuan_id,
-        jumlah: jumlahInput,
-      })
     }
 
     setSubmitting(false)
@@ -139,7 +105,7 @@ export default function Transfer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="label">Dari Gudang</label>
-            <select
+            <Select
               className="input"
               value={form.warehouse_id}
               onChange={(e) => setForm((f) => ({ ...f, warehouse_id: e.target.value }))}
@@ -148,14 +114,14 @@ export default function Transfer() {
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>{w.nama_gudang}</option>
               ))}
-            </select>
+            </Select>
             {stokAsal !== null && (
               <p className="text-xs text-black/40 mt-1.5">Stok tersedia: {stokAsal}</p>
             )}
           </div>
           <div>
             <label className="label">Ke Gudang</label>
-            <select
+            <Select
               className="input"
               value={form.warehouse_tujuan_id}
               onChange={(e) => setForm((f) => ({ ...f, warehouse_tujuan_id: e.target.value }))}
@@ -166,7 +132,7 @@ export default function Transfer() {
                 .map((w) => (
                   <option key={w.id} value={w.id}>{w.nama_gudang}</option>
                 ))}
-            </select>
+            </Select>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -121,7 +122,7 @@ export default function Stock() {
           onChange={(e) => setSearch(e.target.value)}
         />
         {isAdmin && (
-          <select
+          <Select
             className="input sm:max-w-xs"
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
@@ -130,7 +131,7 @@ export default function Stock() {
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>{w.nama_gudang}</option>
             ))}
-          </select>
+          </Select>
         )}
       </div>
 

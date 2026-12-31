@@ -1,3 +1,4 @@
+import { Select } from '../components/Pickers'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode'
@@ -217,33 +218,17 @@ export default function ScanKeluar() {
 
     setSubmitting(true)
 
-    const { error: movError } = await supabase.from('stock_movements').insert({
-      posm_item_id: scannedItem.item.id,
-      warehouse_id: warehouseId,
-      tipe: 'keluar',
-      jumlah: jumlahInput,
-      keterangan: `${mode === 'manual' ? 'Input manual' : 'Scan barcode'} oleh ${profile?.nama ?? 'user'}`,
-      created_by: user.id,
+    const { data: sisa, error } = await supabase.rpc('catat_mutasi', {
+      p_item: scannedItem.item.id, p_gudang: Number(warehouseId), p_tipe: 'keluar', p_jumlah: jumlahInput,
+      p_ket: `${mode === 'manual' ? 'Input manual' : 'Scan barcode'} oleh ${profile?.nama ?? 'user'}`,
     })
-
-    if (movError) {
-      setMessage({ type: 'error', text: 'Gagal menyimpan transaksi: ' + movError.message })
-      setSubmitting(false)
-      return
-    }
-
-    const { error: stockError } = scannedItem.stockRow
-      ? await supabase.from('stock').update({ jumlah: stokBaru }).eq('id', scannedItem.stockRow.id)
-      : await supabase.from('stock').insert({ posm_item_id: scannedItem.item.id, warehouse_id: warehouseId, jumlah: stokBaru })
-
     setSubmitting(false)
-
-    if (stockError) {
-      setMessage({ type: 'error', text: 'Transaksi tercatat, tapi gagal update stok: ' + stockError.message })
+    if (error) {
+      setMessage({ type: 'error', text: error.message })
       return
     }
 
-    setMessage({ type: 'success', text: `Berhasil. Stok "${scannedItem.item.nama}" sekarang: ${stokBaru}.` })
+    setMessage({ type: 'success', text: `Berhasil. Stok "${scannedItem.item.nama}" sekarang: ${sisa}.` })
     setScannedItem(null)
     setManualItemId('')
     setManualSearch('')
@@ -299,7 +284,7 @@ export default function ScanKeluar() {
       {isAdmin && (
         <div className="card p-4 mb-4 max-w-md">
           <label className="label">Gudang</label>
-          <select
+          <Select
             className="input"
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
@@ -309,7 +294,7 @@ export default function ScanKeluar() {
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>{w.nama_gudang}</option>
             ))}
-          </select>
+          </Select>
           {kodeFromUrl && !warehouseId && (
             <p className="text-xs text-amber-700 mt-2">
               Dibuka dari QR code item <span className="font-mono">{kodeFromUrl}</span> — pilih
@@ -364,7 +349,7 @@ export default function ScanKeluar() {
             </div>
             <div>
               <label className="label">Pilih Item</label>
-              <select
+              <Select
                 className="input"
                 value={manualItemId}
                 onChange={(e) => setManualItemId(e.target.value)}
@@ -373,7 +358,7 @@ export default function ScanKeluar() {
                 {filteredManualItems.map((it) => (
                   <option key={it.id} value={it.id}>{it.kode_posm} — {it.nama}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="flex gap-2">
               <button
